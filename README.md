@@ -23,7 +23,7 @@ featuring blog posts written in Markdown and MDX.
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js**: Version 24 (LTS) or higher
+- **Node.js**: Version 26 or higher
 - **pnpm**: Package manager (recommended over npm/yarn)
 
 You can check your Node.js version:
@@ -32,11 +32,11 @@ You can check your Node.js version:
 node --version
 ```
 
-If you need to install Node.js 24, you can use [nvm](https://github.com/nvm-sh/nvm):
+If you need to install Node.js 26, you can use [nvm](https://github.com/nvm-sh/nvm):
 
 ```bash
-nvm install 24
-nvm use 24
+nvm install 26
+nvm use 26
 ```
 
 To install pnpm:

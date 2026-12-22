@@ -42,7 +42,10 @@
       "!**/lib/wasm",
       "!**/.vercel",
       "!**/.astro",
-      "!**/dist"
+      "!**/dist",
+      "!**/*.md",
+      "!**/*.yml",
+      "!**/*.yaml"
     ]
   },
   "javascript": {
