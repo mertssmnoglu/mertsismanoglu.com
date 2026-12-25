@@ -75,7 +75,7 @@ npm install -g pnpm@latest-10
 | ------------------- | --------------------------------------------- |
 | `pnpm dev`          | Start development server at `localhost:4321`  |
 | `pnpm start`        | Start the production server locally           |
-| `pnpm build`        | Build the production site to `./dist/`        |
+| `pnpm build`        | Build the site and search index to `./dist/`  |
 | `pnpm preview`      | Preview your build locally before deploying   |
 | `pnpm lint`         | Run Biome linter to check code quality        |
 | `pnpm lint-fix`     | Run Biome linter and fix issues automatically |
@@ -109,7 +109,7 @@ The command will:
 - Prompt for title and description (if not provided via CLI)
 - Automatically assign today's date as publication date
 - Generate a slug from the title
-- Create a new `.md` file in `src/content/blog/` with pre-defined frontmatter
+- Create a new draft `.md` file in `src/content/blog/` with pre-defined frontmatter
 - and table of contents
 
 Alternatively, you can manually create a blog post:
@@ -122,7 +122,8 @@ Alternatively, you can manually create a blog post:
 title: "Your Post Title"
 description: "A brief description of your post"
 pubDate: "2025-01-15"
-heroImage: "/blog-placeholder-1.jpg"
+heroImage: "../../assets/blog/my-post.png"
+draft: true
 license: "CC-BY-SA-4.0"
 categories: ["category-a", "category-b"]
 ---
@@ -135,7 +136,10 @@ Your content goes here...
 - `title`: The title of your blog post
 - `description`: A brief description for SEO and previews
 - `pubDate`: Publication date in YYYY-MM-DD format
-- `heroImage`: Path to hero image (optional)
+- `heroImage`: Image path relative to the post, stored in `src/assets/blog/` (optional).
+  It is also used as the social preview; without it, a preview card is generated at build time.
+- `draft`: Set to `true` to show the post only in `pnpm dev` (optional, defaults to `false`)
+- `heroImageAlt`: Description of the hero image for screen readers and image search (optional)
 - `updatedDate`: Last updated date in YYYY-MM-DD format (optional)
 - `license`: License key for the post (optional, defaults to `CC-BY-SA-4.0`).
   > Available keys are defined in `src/data/licenses.ts`:

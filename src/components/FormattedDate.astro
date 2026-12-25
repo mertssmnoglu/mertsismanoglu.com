@@ -12,6 +12,8 @@ const { date } = Astro.props
 			year: 'numeric',
 			month: 'short',
 			day: 'numeric',
+			// Dates are written as YYYY-MM-DD, which is parsed as UTC
+			timeZone: 'UTC',
 		})
 	}
 </time>

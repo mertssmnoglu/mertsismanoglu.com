@@ -13,8 +13,7 @@ const description = 'The page you requested could not be found.'
 <html lang="en">
 	<head>
 		<ThemeInit />
-		<BaseHead title={pageTitle} description={description} />
-		<meta name="robots" content="noindex" />
+		<BaseHead title={pageTitle} description={description} noindex />
 	</head>
 	<body>
 		<Header />
@@ -26,7 +25,7 @@ const description = 'The page you requested could not be found.'
 			</p>
 			<div class="actions">
 				<a href="/">Go home</a>
-				<a href="/blog">Read the blog</a>
+				<a href="/blog/">Read the blog</a>
 			</div>
 		</main>
 		<Footer />
@@ -36,6 +35,7 @@ const description = 'The page you requested could not be found.'
 <style>
 	.not-found {
 		display: grid;
+		align-content: start;
 		gap: 1rem;
 		text-align: center;
 		justify-items: center;

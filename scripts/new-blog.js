@@ -22,26 +22,11 @@ import { fileURLToPath } from 'node:url'
 const __dirname = fileURLToPath(new URL('.', import.meta.url))
 const BLOG_DIR = join(__dirname, '..', 'src', 'content', 'blog')
 
-// Format date as "MMM DD YYYY" (e.g., "Feb 21 2026")
+// Format date as YYYY-MM-DD in the local timezone
 function formatDate(date) {
-  const months = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ]
-  const month = months[date.getMonth()]
-  const day = date.getDate()
-  const year = date.getFullYear()
-  return `${month} ${day} ${year}`
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
 }
 
 // Generate slug from title
@@ -60,7 +45,7 @@ function createBlogTemplate(title, description, pubDate) {
 title: '${title}'
 description: '${description}'
 pubDate: '${pubDate}'
-heroImage: '/blog-placeholder-1.jpg'
+draft: true
 ---
 
 ${description}
@@ -175,6 +160,7 @@ async function main() {
     console.log(`📝 File: src/content/blog/${filename}`)
     console.log(`📅 Date: ${pubDate}`)
     console.log(`🔗 Slug: ${slug}`)
+    console.log('🚧 Saved as a draft: remove `draft: true` to publish it')
   } catch (error) {
     console.error('❌ Error creating blog post:', error.message)
     process.exit(1)

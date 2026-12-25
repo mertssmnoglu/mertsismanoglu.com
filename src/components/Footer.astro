@@ -6,19 +6,28 @@ import SocialLinks from './SocialLinks.astro'
 
 <footer>
 	<div>
-		&copy; {today.getFullYear()} Mert Şişmanoğlu. Licensed under <a href="https://opensource.org/licenses/MIT">MIT License</a>.
+		&copy; {today.getFullYear()} Mert Şişmanoğlu. This website's source code is licensed under the <a href="https://opensource.org/licenses/MIT">MIT License</a>.
 	</div>
 	<div>
 		<a href="https://github.com/mertssmnoglu/mertsismanoglu.com">View source code on GitHub</a>
+		&middot; <a href="/rss.xml">RSS feed</a>
 	</div>
 	<SocialLinks />
 </footer>
 
 <style>
 	footer {
-		padding: 2em 1em 6em 1em;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75em;
+		padding: 2.5em 1em;
 		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
+		color: rgb(var(--gray-dark));
 		text-align: center;
+	}
+	@media (max-width: 720px) {
+		footer {
+			text-align: left;
+		}
 	}
 </style>

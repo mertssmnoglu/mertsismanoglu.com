@@ -1,0 +1,87 @@
+---
+const contactTargets = [
+  {
+    id: 'email',
+    label: 'Email',
+    srLabel: 'Send email to me@mertsismanoglu.com',
+    href: 'mailto:me@mertsismanoglu.com',
+  },
+  {
+    id: 'linkedin',
+    label: 'LinkedIn',
+    srLabel: 'Visit LinkedIn profile (opens in a new tab)',
+    href: 'https://www.linkedin.com/in/mertssmnoglu',
+    target: '_blank',
+  },
+]
+---
+
+<div class="contact-links">
+  {contactTargets.map((target) => (
+    <a
+      class="contact-link"
+      data-network={target.id}
+      href={target.href}
+      {...(target.target && { target: target.target })}
+      {...(target.target === '_blank' && { rel: 'noopener noreferrer' })}
+    >
+      <span aria-hidden="true">{target.label}</span>
+      <span class="sr-only">{target.srLabel}</span>
+    </a>
+  ))}
+</div>
+
+<style>
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em;
+  }
+
+  .contact-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45em 1.2em;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--contact-bg, rgb(var(--gray-light)));
+    color: var(--contact-color, rgb(var(--gray-dark)));
+    text-decoration: none;
+    font-size: 0.95em;
+    font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .contact-link:hover,
+  .contact-link:focus-visible {
+    background: var(--contact-hover-bg, var(--accent));
+    border-color: var(--contact-hover-bg, var(--accent));
+    color: var(--contact-hover-color, #fff);
+    transform: translateY(-1px);
+  }
+
+  .contact-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .contact-link[data-network='email'] {
+    --contact-bg: #0f66c2;
+    --contact-hover-bg: #004182;
+    --contact-color: #ffffff;
+  }
+
+  .contact-link[data-network='linkedin'] {
+    --contact-bg: #0a66c2;
+    --contact-hover-bg: #004182;
+    --contact-color: #ffffff;
+  }
+
+  @media (max-width: 720px) {
+    .contact-link {
+      flex: 1 1 calc(50% - 0.75em);
+      justify-content: center;
+    }
+  }
+</style>

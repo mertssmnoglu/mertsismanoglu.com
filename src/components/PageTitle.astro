@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+
+interface Props {
+  title: string
+  photo?: ImageMetadata
+}
+
+const { title, photo } = Astro.props
+---
+
+<div class="page-title">
+	{photo && (
+		<Image
+			class="photo"
+			src={photo}
+			alt="Mert Şişmanoğlu"
+			width={240}
+			widths={[80, 120, 160, 240, 360]}
+			sizes="(max-width: 720px) 80px, 120px"
+			loading="eager"
+			fetchpriority="high"
+		/>
+	)}
+	<h1>{title}</h1>
+</div>
+
+<style>
+	.page-title {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+	.page-title h1 {
+		margin: 0;
+		font-weight: 700;
+	}
+	.photo {
+		width: 120px;
+		flex-shrink: 0;
+	}
+	@media (max-width: 720px) {
+		.photo {
+			width: 80px;
+		}
+	}
+</style>

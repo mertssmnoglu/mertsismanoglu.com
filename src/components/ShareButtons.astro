@@ -157,13 +157,19 @@ const shareTargets = [
   }
 
   @media (max-width: 720px) {
+    .share-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
     .share-buttons {
       padding: 1em;
     }
 
     .share-link {
-      flex: 1 1 calc(50% - 0.75em);
-      justify-content: center;
+      padding: 0.6em 0.5em;
+      font-size: min(0.9em, 3.9vw);
+      white-space: nowrap;
     }
   }
 </style>

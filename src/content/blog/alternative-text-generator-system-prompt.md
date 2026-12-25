@@ -1,7 +1,7 @@
 ---
 title: 'Alternative Text Generator System Prompt'
-description: 'If you’re sharing an image in your blog posts, on your website or in your social media posts, be sure to include ‘Alternative Text’ that describes the image for people with visual impairments.'
-pubDate: 'Apr 28 2026'
+description: 'A free AI system prompt that writes accessible alternative text (alt text) for the images in your blog posts, website, and social media.'
+pubDate: '2026-04-28'
 license: 'CC0-1.0'
 categories: ['snippet', 'accessibility']
 ---

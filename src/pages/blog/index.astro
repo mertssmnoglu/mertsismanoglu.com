@@ -1,17 +1,15 @@
 ---
 import { Image } from 'astro:assets'
-import { getCollection } from 'astro:content'
 import BaseHead from '../../components/BaseHead.astro'
 import Footer from '../../components/Footer.astro'
 import FormattedDate from '../../components/FormattedDate.astro'
 import Header from '../../components/Header.astro'
+import PageTitle from '../../components/PageTitle.astro'
 import ThemeInit from '../../components/ThemeInit.astro'
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts'
+import { getPosts } from '../../utils/posts'
 import { calculateReadingTime } from '../../utils/readingTime'
 
-const posts = (await getCollection('blog')).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-)
+const posts = await getPosts()
 
 const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))].sort()
 ---
@@ -20,22 +18,8 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 <html lang="en">
 	<head>
 		<ThemeInit />
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title="Blog" description="Posts by Mert Şişmanoğlu on backend development, automation, self-hosting, and free software." />
 		<style>
-			main {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: 0 auto;
-				padding: 1em;
-			}
-			@media (min-width: 768px) {
-				main {
-					width: 960px;
-				}
-			}
-			h1 {
-				margin-bottom: 1rem;
-			}
 			.search-wrapper {
 				position: relative;
 				margin-bottom: 1rem;
@@ -67,7 +51,11 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 				color: rgb(var(--gray));
 			}
 			.search-input:focus {
-				border-color: rgb(var(--accent));
+				border-color: var(--accent);
+			}
+			.search-input:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 1px;
 			}
 			.filters {
 				display: flex;
@@ -90,13 +78,13 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 				transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 			}
 			.filter-btn:hover {
-				border-color: rgb(var(--accent));
-				color: rgb(var(--accent));
+				border-color: var(--accent);
+				color: var(--accent);
 			}
 			.filter-btn.active {
-				background-color: rgb(var(--accent));
-				border-color: rgb(var(--accent));
-				color: #fff;
+				background-color: var(--accent);
+				border-color: var(--accent);
+				color: var(--bg-end);
 			}
 			.no-results {
 				display: none;
@@ -143,18 +131,27 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 			.title {
 				margin: 0;
 				font-size: 1.1rem;
+				line-height: inherit;
 				font-weight: 600;
 				color: rgb(var(--black));
 			}
 			.meta {
 				font-size: 0.875rem;
-				color: rgb(var(--gray));
+				color: rgb(var(--gray-dark));
+			}
+			.excerpt {
+				font-size: 0.875rem;
+				line-height: 1.5;
+				color: rgb(var(--gray-dark));
+			}
+			.excerpt:empty {
+				display: none;
 			}
 			ul li a:hover .title {
-				color: rgb(var(--accent));
+				color: var(--accent);
 			}
 			ul li a:hover .meta {
-				color: rgb(var(--accent));
+				color: var(--accent);
 			}
 			@media (max-width: 480px) {
 				.thumbnail {
@@ -167,7 +164,8 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 		<Header />
 		<main>
 			<section>
-				<h1>Blog</h1>
+				<PageTitle title="Blog" />
+				<p>Subscribe via <a href="/rss.xml">RSS</a>.</p>
 				<div class="search-wrapper">
 					<svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<circle cx="11" cy="11" r="8"/>
@@ -193,6 +191,7 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 					{
 						posts.map((post) => (
 							<li
+								data-url={`/blog/${post.id}/`}
 								data-categories={JSON.stringify(post.data.categories ?? [])}
 								data-title={post.data.title.toLowerCase()}
 								data-description={(post.data.description ?? '').toLowerCase()}
@@ -207,18 +206,19 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 											alt=""
 										/>
 									)}
-									<span class="post-info">
-										<span class="title">{post.data.title}</span>
+									<div class="post-info">
+										<h2 class="title">{post.data.draft && '[Draft] '}{post.data.title}</h2>
 										<span class="meta">
-											<FormattedDate date={post.data.pubDate} /> · {calculateReadingTime(post.body)}
+											<FormattedDate date={post.data.pubDate} /> · {calculateReadingTime(post.body ?? '')}
 										</span>
-									</span>
+										<span class="excerpt"></span>
+									</div>
 								</a>
 							</li>
 						))
 					}
 				</ul>
-				<p class="no-results" id="no-results">No posts found.</p>
+				<p class="no-results" id="no-results" role="status">No posts found.</p>
 			</section>
 		</main>
 		<Footer />
@@ -229,6 +229,36 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 			const noResults = document.getElementById('no-results') as HTMLParagraphElement
 			let active = new Set<string>()
 			let query = ''
+
+			type PagefindResult = { data: () => Promise<{ url: string; excerpt: string }> }
+			type Pagefind = { search: (term: string) => Promise<{ results: PagefindResult[] }> }
+
+			// Full-text matches for the current query: post URL -> highlighted excerpt
+			let fullText = new Map<string, string>()
+			let pagefind: Promise<Pagefind | null> | undefined
+
+			// The index only exists after `pnpm build`. Without it (e.g. in dev),
+			// search falls back to titles and descriptions.
+			function loadPagefind() {
+				const path = '/pagefind/pagefind.js'
+				pagefind ??= import(/* @vite-ignore */ path).catch(() => null)
+				return pagefind
+			}
+
+			async function search() {
+				const term = query
+				fullText = new Map()
+				applyFilter()
+				if (!term) return
+				const api = await loadPagefind()
+				if (!api || term !== query) return
+				const { results } = await api.search(term)
+				const pages = await Promise.all(results.map((result) => result.data()))
+				// Ignore results of an outdated query
+				if (term !== query) return
+				fullText = new Map(pages.map((page) => [page.url, page.excerpt]))
+				applyFilter()
+			}
 
 			function applyFilter() {
 				const isAll = active.size === 0
@@ -247,7 +277,10 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 					const matchesSearch =
 						!query ||
 						item.dataset.title!.includes(query) ||
-						item.dataset.description!.includes(query)
+						item.dataset.description!.includes(query) ||
+						fullText.has(item.dataset.url!)
+					// Pagefind escapes the excerpt and only adds <mark> tags
+					item.querySelector('.excerpt')!.innerHTML = fullText.get(item.dataset.url!) ?? ''
 					const show = matchesCategory && matchesSearch
 					item.classList.toggle('hidden', !show)
 					if (show) visible++
@@ -266,7 +299,7 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 			if (initialCats) initialCats.split(',').forEach((c) => active.add(decodeURIComponent(c.trim())))
 			const initialQ = params.get('q')
 			if (initialQ) { query = initialQ.toLowerCase(); searchInput.value = initialQ }
-			applyFilter()
+			search()
 
 			buttons.forEach((btn) => {
 				btn.addEventListener('click', () => {
@@ -280,8 +313,9 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 
 			searchInput.addEventListener('input', () => {
 				query = searchInput.value.trim().toLowerCase()
-				applyFilter()
+				search()
 			})
+			searchInput.addEventListener('focus', loadPagefind, { once: true })
 		</script>
 	</body>
 </html>

@@ -1,10 +1,11 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content'
+import { type CollectionEntry, render } from 'astro:content'
 import BlogPost from '../../layouts/BlogPost.astro'
+import { getPosts } from '../../utils/posts'
 import { calculateReadingTime } from '../../utils/readingTime'
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog')
+  const posts = await getPosts()
   return posts.map((post) => ({
     params: { slug: post.id },
     props: post,
@@ -14,9 +15,9 @@ type Props = CollectionEntry<'blog'>
 
 const post = Astro.props
 const { Content } = await render(post)
-const readingTime = calculateReadingTime(post.body)
+const readingTime = calculateReadingTime(post.body ?? '')
 ---
 
-<BlogPost {...post.data} readingTime={readingTime}>
+<BlogPost {...post.data} id={post.id} readingTime={readingTime}>
 	<Content />
 </BlogPost>

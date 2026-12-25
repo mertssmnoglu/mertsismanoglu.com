@@ -7,9 +7,8 @@ import SocialLinks from './SocialLinks.astro'
 	<nav>
 		<div class="internal-links">
 			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/work">Work</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
-			<HeaderLink href="/about">About</HeaderLink>
+			<HeaderLink href="/work/">Work</HeaderLink>
+			<HeaderLink href="/blog/">Blog</HeaderLink>
 		</div>
 		<div class="right-section">
 			<SocialLinks />
@@ -71,7 +70,7 @@ import SocialLinks from './SocialLinks.astro'
 	}
 	nav a {
 		padding: 1em 0.5em;
-		color: var(--black);
+		color: rgb(var(--black));
 		border-bottom: 4px solid transparent;
 		text-decoration: none;
 		white-space: nowrap;
@@ -84,11 +83,11 @@ import SocialLinks from './SocialLinks.astro'
 		nav {
 			flex-direction: row;
 			align-items: center;
-			justify-content: center;
+			justify-content: space-between;
 			gap: 0.5em;
 		}
 		.internal-links {
-			justify-content: center;
+			justify-content: flex-start;
 			gap: 0.5em;
 		}
 		.internal-links a {

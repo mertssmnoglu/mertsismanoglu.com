@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets'
 import type { CollectionEntry } from 'astro:content'
 import BaseHead from '../components/BaseHead.astro'
+import CodeCopy from '../components/CodeCopy.astro'
 import Footer from '../components/Footer.astro'
 import FormattedDate from '../components/FormattedDate.astro'
 import Header from '../components/Header.astro'
@@ -11,21 +12,26 @@ import { SITE_URL } from '../consts'
 import { DEFAULT_CONTENT_LICENSE, LICENSES } from '../data/licenses'
 
 type Props = CollectionEntry<'blog'>['data'] & {
+  id: string
   showShareButtons?: boolean
+  smallHeroImage?: boolean
   readingTime?: string
 }
 
 const {
+  id,
   title,
   description,
   pubDate,
   updatedDate,
   heroImage,
+  heroImageAlt,
   smallHeroImage,
   showShareButtons = true,
   readingTime,
   license,
   categories,
+  draft,
 } = Astro.props
 const canonicalUrl = Astro.url ? new URL(Astro.url.pathname, SITE_URL).toString() : SITE_URL
 const licenseData =
@@ -35,8 +41,16 @@ const licenseData =
 <html lang="en">
 	<head>
 		<ThemeInit />
-		<meta name="fediverse:creator" content="@mertssmnoglu@mastodon.social">
-		<BaseHead title={title} description={description} image={heroImage} licenseUrl={licenseData.url} />
+		<BaseHead
+			title={title}
+			description={description}
+			image={heroImage}
+			imageAlt={heroImageAlt}
+			ogImagePath={`/og/blog/${id}.png`}
+			licenseUrl={licenseData.url}
+			noindex={draft}
+			article={{ publishedTime: pubDate, modifiedTime: updatedDate, tags: categories }}
+		/>
 		<style>
 			main {
 				width: calc(100% - 2em);
@@ -75,7 +89,7 @@ const licenseData =
 			}
 			.date {
 				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
+				color: rgb(var(--gray-dark));
 			}
 			.last-updated-on {
 				font-style: italic;
@@ -108,18 +122,49 @@ const licenseData =
 				transition: border-color 0.15s ease, color 0.15s ease;
 			}
 			.category-tag:hover {
-				border-color: rgb(var(--accent));
-				color: rgb(var(--accent));
+				border-color: var(--accent);
+				color: var(--accent);
 			}
 			.post-license {
 				margin-top: 2rem;
 				padding-top: 1rem;
 				border-top: 1px solid rgb(var(--gray-light));
 				font-size: 0.95rem;
-				color: rgb(var(--gray));
+				color: rgb(var(--gray-dark));
 			}
 			.post-license a {
 				color: var(--accent);
+			}
+			@media (max-width: 720px) {
+				main {
+					width: 100%;
+				}
+				.title {
+					text-align: left;
+				}
+				.title hr {
+					margin-left: 0;
+				}
+				.title .categories {
+					justify-content: flex-start;
+				}
+				.prose {
+					max-width: 100%;
+					padding: 1em 0;
+				}
+				.title h1 {
+					line-height: 1.2;
+				}
+				/* Wrap long commands instead of cutting them off at the edge */
+				.prose :global(pre) {
+					font-size: 0.8em;
+					white-space: pre-wrap;
+					overflow-wrap: anywhere;
+				}
+				/* Keep flags such as "-m" from breaking after the hyphen */
+				.prose :global(pre:is([data-language='shell'], [data-language='bash'], [data-language='sh']) .line > span) {
+					display: inline-block;
+				}
 			}
 		</style>
 	</head>
@@ -127,13 +172,24 @@ const licenseData =
 	<body>
 		<Header />
 		<main>
-			<article>
+			<article data-pagefind-body>
 				<div class={smallHeroImage ? "small-hero-image hero-image" : "hero-image"}>
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+					{heroImage && (
+						<Image
+							src={heroImage}
+							width={Math.min(1020, heroImage.width)}
+							widths={[480, 768, Math.min(1020, heroImage.width), 2040].filter((w) => w <= heroImage.width)}
+							sizes="(max-width: 1060px) calc(100vw - 4em), 1020px"
+							loading="eager"
+							fetchpriority="high"
+							alt={heroImageAlt ?? ''}
+						/>
+					)}
 				</div>
 				<div class="prose">
 					<div class="title">
-						<div class="date">
+						<div class="date" data-pagefind-ignore>
+							{draft && <strong>Draft • </strong>}
 							<FormattedDate date={pubDate} />
 							{readingTime && <span> • {readingTime}</span>}
 							{
@@ -146,7 +202,7 @@ const licenseData =
 						</div>
 						<h1>{title}</h1>
 						{categories && categories.length > 0 && (
-							<div class="categories">
+							<div class="categories" data-pagefind-ignore>
 								{categories.map((cat: string) => (
 									<a class="category-tag" href={`/blog/?categories=${encodeURIComponent(cat)}`}>{cat}</a>
 								))}
@@ -155,8 +211,8 @@ const licenseData =
 						<hr />
 					</div>
 					<slot />
-					{showShareButtons && <ShareButtons title={title} url={canonicalUrl} />}
-					<footer class="post-license">
+					{showShareButtons && <div data-pagefind-ignore><ShareButtons title={title} url={canonicalUrl} /></div>}
+					<footer class="post-license" data-pagefind-ignore>
 						<p>
 							&copy; 2026 Mert Şişmanoğlu. This post is licensed under <a href={licenseData.url} target="_blank" rel="license noopener noreferrer">
 								{licenseData.shortName}
@@ -167,5 +223,6 @@ const licenseData =
 			</article>
 		</main>
 		<Footer />
+		<CodeCopy />
 	</body>
 </html>

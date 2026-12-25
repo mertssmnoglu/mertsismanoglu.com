@@ -35,19 +35,47 @@
 }
 @font-face {
   font-family: "Atkinson";
-  src: url("/fonts/atkinson-regular.woff") format("woff");
+  src: url("/fonts/atkinson-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Atkinson";
-  src: url("/fonts/atkinson-bold.woff") format("woff");
+  src: url("/fonts/atkinson-bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
+/* Atkinson only has a slashed zero, so take a plain "0" from Inter, scaled to match */
+@font-face {
+  font-family: "Atkinson";
+  src: url("../assets/fonts/zero-regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 92%;
+  unicode-range: U+30;
+}
+@font-face {
+  font-family: "Atkinson";
+  src: url("../assets/fonts/zero-bold.woff") format("woff");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 92%;
+  unicode-range: U+30;
+}
+html {
+  /* Reserve the scrollbar space so pages of different heights do not shift */
+  scrollbar-gutter: stable;
+}
 body {
+  /* Keep the footer at the bottom of the viewport on short pages */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
   font-family: "Atkinson", sans-serif;
   margin: 0;
   padding: 0;
@@ -55,7 +83,7 @@ body {
   background-color: var(--bg-end);
   background-image: linear-gradient(var(--gray-gradient));
   background-repeat: no-repeat;
-  background-size: 100% 600px;
+  background-size: 100% 100vh;
   word-wrap: break-word;
   overflow-wrap: break-word;
   color: rgb(var(--gray-dark));
@@ -63,6 +91,7 @@ body {
   line-height: 1.7;
 }
 main {
+  flex: 1 0 auto;
   width: 720px;
   max-width: calc(100% - 2em);
   margin: auto;
@@ -170,8 +199,21 @@ li {
   body {
     font-size: 18px;
   }
+  h1 {
+    font-size: 2em;
+  }
+  h2 {
+    font-size: 1.6em;
+  }
+  h3 {
+    font-size: 1.35em;
+  }
+  h4 {
+    font-size: 1.15em;
+  }
   main {
-    padding: 1em;
+    max-width: 100%;
+    padding: 1.5em 1em;
   }
 }
 

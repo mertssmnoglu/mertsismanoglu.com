@@ -1,8 +1,9 @@
 ---
-import { Image } from 'astro:assets'
+import photo from '../assets/photos/mert_sismanoglu-formal_square.jpg'
 import BaseHead from '../components/BaseHead.astro'
 import Footer from '../components/Footer.astro'
 import Header from '../components/Header.astro'
+import PageTitle from '../components/PageTitle.astro'
 import ThemeInit from '../components/ThemeInit.astro'
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts'
 ---
@@ -11,37 +12,29 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts'
 <html lang="en">
 	<head>
 		<ThemeInit />
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`${SITE_TITLE} | Backend Developer`} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
 		<main>
-			<div class="flex flex-col md:flex-row items-center gap-3 md:gap-4 justify-start md:justify-start">
-				<Image
-					class="rounded-full aspect-auto w-4/5 max-w-xs md:w-30"
-					src="/photos/mert_sismanoglu-formal_square.jpg"
-					alt="Mert Şişmanoğlu"
-					width={1343}
-					height={1343}
-					loading="eager"
-				/>
-				<h1 class="text-2xl md:text-4xl font-bold text-primary leading-tight text-center md:text-left">
-					Mert Şişmanoğlu
-				</h1>
-			</div>
-			<div class="mt-4 md:mt-6">
-				<p>
-					I am Mert Şişmanoğlu, a Backend Developer passionate about
-					monitoring, observability and system reliability. I'm
-					currently maintaining
-					<a href="https://github.com/bluewave-labs/capture"
-						>Capture</a
-					>, a hardware monitoring agent for
-					<a href="https://github.com/bluewave-labs/Checkmate"
-						>Checkmate</a
-					> that collects and exposes hardware metrics via a RESTful API.
-				</p>
-			</div>
+			<PageTitle title={SITE_TITLE} photo={photo} />
+			<p>
+				I am Mert Şişmanoğlu, a Backend Developer passionate about monitoring,
+				observability and system reliability. I'm currently maintaining
+				<a href="https://github.com/bluewave-labs/capture">Capture</a>, a
+				hardware monitoring agent for
+				<a href="https://github.com/bluewave-labs/Checkmate">Checkmate</a> that collects
+				and exposes hardware metrics via a RESTful API.
+			</p>
+
+			<p>I'm focusing on</p>
+			<ul class="list-disc pl-5">
+				<li>Backend development with Go, Python, and TypeScript</li>
+				<li>Cloud-native application design and development</li>
+				<li>API monitoring and observability</li>
+				<li>Performance profiling and backend reliability</li>
+				<li>Free software contributions and community engagement</li>
+			</ul>
 		</main>
 		<Footer />
 	</body>

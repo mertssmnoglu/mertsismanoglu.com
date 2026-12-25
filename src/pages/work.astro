@@ -1,65 +1,170 @@
 ---
 import Layout from '../layouts/Page.astro'
+
+// GitHub's language colors, darkened or lightened to keep a contrast of at least 4.5:1
+const languageColors: Record<string, { light: string; dark: string }> = {
+  Go: { light: '#007491', dark: '#00add8' },
+  Rust: { light: '#85634f', dark: '#dea584' },
+  TypeScript: { light: '#2d6db4', dark: '#5a93d1' },
+  Python: { light: '#336fa0', dark: '#6594bb' },
+  Shell: { light: '#49772b', dark: '#89e051' },
+  JavaScript: { light: '#746c2b', dark: '#f1e05a' },
+}
+
+const projects = [
+  {
+    name: 'Capture',
+    url: 'https://github.com/bluewave-labs/capture',
+    language: 'Go',
+    description:
+      "Hardware monitoring agent for Checkmate that collects and exposes metrics via a RESTful API. I'm currently maintaining it.",
+  },
+  {
+    name: 'warp-tui',
+    url: 'https://github.com/mertssmnoglu/warp-tui',
+    language: 'Rust',
+    description:
+      'Unofficial terminal UI for monitoring and controlling Cloudflare WARP connections on Linux, macOS, and Windows.',
+  },
+  {
+    name: 'openapi-cli',
+    url: 'https://github.com/mertssmnoglu/openapi-cli',
+    language: 'Go',
+    description: 'Command line tool for serving OpenAPI specifications.',
+  },
+  {
+    name: 'Monitoring & Observability Case',
+    url: 'https://github.com/mertssmnoglu/monitoring-observability-case',
+    language: 'TypeScript',
+    description:
+      'Example monitoring stack with Prometheus, Grafana, OpenTelemetry Collector, Node Exporter, and cAdvisor.',
+  },
+  {
+    name: 'mongo-rate-limit-store',
+    url: 'https://github.com/mertssmnoglu/mongo-rate-limit-store',
+    language: 'TypeScript',
+    description:
+      'MongoDB store for the express-rate-limit middleware, published on npm. Based on rate-limit-mongo.',
+  },
+  {
+    name: 'Investment Report Generator',
+    url: 'https://github.com/mertssmnoglu/upsonic-investment-report-generator',
+    language: 'Python',
+    description: 'Example investment analysis workflow built with the Upsonic AI agent framework.',
+  },
+  {
+    name: 'linux-dotfiles',
+    url: 'https://github.com/mertssmnoglu/linux-dotfiles',
+    language: 'Shell',
+    description:
+      'Ansible playbooks and configuration files for setting up my Linux desktop and Raspberry Pi.',
+  },
+  {
+    name: 'Linux Shell Clone',
+    url: 'https://github.com/mertssmnoglu/LinuxShellClone',
+    language: 'JavaScript',
+    description: 'A web-based clone of the bash shell interface for learning basic Linux commands.',
+  },
+]
+
+const localizations = [
+  {
+    name: 'CNCF Glossary',
+    url: 'https://github.com/cncf/glossary',
+    description: 'Clear and simple definitions of cloud native terms.',
+  },
+  {
+    name: 'Python Documentation',
+    url: 'https://github.com/python/python-docs-tr',
+    description: 'The official documentation of the Python programming language.',
+  },
+  {
+    name: 'Bluesky',
+    url: 'https://github.com/bluesky-social/social-app',
+    description: 'Social app built on the AT Protocol.',
+  },
+  {
+    name: 'LocalSend',
+    url: 'https://github.com/localsend/localsend',
+    description: 'Shares files between nearby devices over the local network.',
+  },
+  {
+    name: 'Conversations',
+    url: 'https://codeberg.org/iNPUTmice/Conversations',
+    description: 'XMPP client for Android.',
+  },
+  {
+    name: 'JASP',
+    url: 'https://github.com/jasp-stats/jasp-desktop',
+    description: 'Statistics application for Bayesian and frequentist analysis.',
+  },
+  {
+    name: 'yaxim',
+    url: 'https://yaxim.org',
+    description: 'Lean XMPP client for Android, home of the yax.im service.',
+  },
+]
 ---
 
 <Layout
 	title="Work"
-	description="My work."
+	description="Projects by Mert Şişmanoğlu, including Capture and warp-tui, and Turkish localizations of projects like Bluesky and Python."
 	showShareButtons={false}
 >
-	<p>
-		Here is a summary of my work, including free software contributions, localizations, and other projects I've been involved in.
-	</p>
-
-    <h2>Projects</h2>
-
-	<!-- <h2>Open Source Contributions</h2>
+	<h2>Projects</h2>
 	<div class="cards-grid">
-		<a href="https://github.com/bluewave-labs/capture" class="card-link" target="_blank" rel="noopener noreferrer">
-			<div class="card">
-				<h3>Capture</h3>
-				<p>Hardware monitoring agent for Checkmate that collects and exposes metrics via a RESTful API.</p>
-				<div class="card-footer">View on GitHub &rarr;</div>
-			</div>
-		</a>
-		<a href="https://github.com/example/mock-project" class="card-link" target="_blank" rel="noopener noreferrer">
-			<div class="card">
-				<h3>Mock Project 1</h3>
-				<p>A backend utility to streamline internal deployments and configuration management using Rust.</p>
-				<div class="card-footer">View on GitHub &rarr;</div>
-			</div>
-		</a>
+		{projects.map((project) => (
+			<a href={project.url} class="card-link" target="_blank" rel="noopener noreferrer">
+				<div class="card">
+					<h3>{project.name}</h3>
+					<p>{project.description}</p>
+					<div class="card-footer">
+						<span
+							class="language"
+							style={{
+								'--language-light': languageColors[project.language]?.light,
+								'--language-dark': languageColors[project.language]?.dark,
+							}}
+						>{project.language}</span>
+						<span class="separator" aria-hidden="true">&middot;</span>
+						View on GitHub
+					</div>
+				</div>
+			</a>
+		))}
 	</div>
 
 	<h2>Localizations</h2>
+	<p>Projects I have helped translate into Turkish.</p>
 	<div class="cards-grid">
-		<a href="https://example.com/translation1" class="card-link" target="_blank" rel="noopener noreferrer">
-			<div class="card">
-				<h3>Mock Application TR</h3>
-				<p>Turkish localization for the popular open-source application, covering thousands of strings.</p>
-				<div class="card-footer">View details &rarr;</div>
-			</div>
-		</a>
-		<a href="https://example.com/translation2" class="card-link" target="_blank" rel="noopener noreferrer">
-			<div class="card">
-				<h3>Fediverse Platform TR</h3>
-				<p>Ongoing translation efforts to make decentralized social media more accessible to Turkish speakers.</p>
-				<div class="card-footer">View details &rarr;</div>
-			</div>
-		</a>
-	</div> -->
+		{localizations.map((project) => (
+			<a href={project.url} class="card-link" target="_blank" rel="noopener noreferrer">
+				<div class="card">
+					<h3>{project.name}</h3>
+					<p>{project.description}</p>
+					<div class="card-footer">View project</div>
+				</div>
+			</a>
+		))}
+	</div>
 </Layout>
 
 <style>
 	h2 {
-		margin-top: 2rem;
 		margin-bottom: 1rem;
+	}
+	.cards-grid + h2 {
+		margin-top: 2.5rem;
 	}
 	.cards-grid {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 1.5rem;
-		margin-bottom: 2rem;
+		gap: 1rem;
+	}
+	@media (min-width: 768px) {
+		.cards-grid {
+			grid-template-columns: 1fr 1fr;
+		}
 	}
 	.card-link {
 		text-decoration: none;
@@ -69,7 +174,7 @@ import Layout from '../layouts/Page.astro'
 	.card {
 		border: 1px solid rgb(var(--gray-light));
 		border-radius: 8px;
-		padding: 1.5rem;
+		padding: 1.1rem 1.25rem;
 		height: 100%;
 		transition: transform 0.2s ease, box-shadow 0.2s ease;
 		display: flex;
@@ -79,7 +184,7 @@ import Layout from '../layouts/Page.astro'
 	.card-link:hover .card {
 		transform: translateY(-4px);
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-		border-color: rgb(var(--accent));
+		border-color: var(--accent);
 	}
 	.card h3 {
 		margin: 0 0 0.5rem 0;
@@ -96,6 +201,16 @@ import Layout from '../layouts/Page.astro'
 		margin-top: 1rem;
 		font-size: 0.9em;
 		font-weight: 600;
-		color: rgb(var(--accent));
+		color: var(--accent);
+	}
+	/* Languages without a color fall back to the text color */
+	.language {
+		color: var(--language-light, rgb(var(--gray-dark)));
+	}
+	:global(.dark) .language {
+		color: var(--language-dark, rgb(var(--gray-dark)));
+	}
+	.separator {
+		color: rgb(var(--gray-dark));
 	}
 </style>

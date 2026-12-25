@@ -5,18 +5,29 @@ type Props = HTMLAttributes<'a'>
 
 const { href, class: className, ...props } = Astro.props
 
+const label = (await Astro.slots.render('default')).trim()
+
 const { pathname } = Astro.url
 const subpath = pathname.match(/[^/]+/g)
-const isActive = href === pathname || href === `/${subpath?.[0]}`
+const isActive = href === pathname || href === `/${subpath?.[0]}/`
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a href={href} class:list={[className, { active: isActive }]} data-label={label} {...props}>
 	<slot />
 </a>
 <style>
 	a {
 		display: inline-block;
 		text-decoration: none;
+	}
+	/* Reserve the bold width so the menu does not shift when the active link changes */
+	a::after {
+		content: attr(data-label) / '';
+		display: block;
+		height: 0;
+		overflow: hidden;
+		visibility: hidden;
+		font-weight: bolder;
 	}
 	a.active {
 		font-weight: bolder;

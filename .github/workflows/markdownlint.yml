@@ -28,5 +28,8 @@ jobs:
           node-version-file: ".nvmrc"
       - name: Install Dependencies
         run: npm install -g markdownlint-cli
-      - name: Run Markdown Lint
-        run: markdownlint ./src/content/blog/*.md
+      - name: Run Markdown Lint (skips drafts)
+        run: |
+          grep -LE '^draft:[[:space:]]*true' ./src/content/blog/*.md > posts.txt || true
+          cat posts.txt
+          xargs -r -d '\n' markdownlint < posts.txt
