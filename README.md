@@ -66,6 +66,8 @@ npm install -g pnpm@latest-10
    pnpm dev
    ```
 
+   Blog search uses the index of the last `pnpm build`. Run it once to search inside posts.
+
 4. **Open your browser**
    Navigate to `http://localhost:4321` to see the website.
 
@@ -77,6 +79,7 @@ npm install -g pnpm@latest-10
 | `pnpm start`        | Start the production server locally           |
 | `pnpm build`        | Build the site and search index to `./dist/`  |
 | `pnpm preview`      | Preview your build locally before deploying   |
+| `pnpm test`         | Build the site and test the blog search       |
 | `pnpm lint`         | Run Biome linter to check code quality        |
 | `pnpm lint-fix`     | Run Biome linter and fix issues automatically |
 | `pnpm format`       | Format code with Biome                        |

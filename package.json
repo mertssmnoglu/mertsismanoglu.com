@@ -8,6 +8,7 @@
     "start": "astro dev",
     "build": "astro check && astro build && pagefind --site dist --glob 'blog/**/*.html'",
     "preview": "astro preview",
+    "test": "pnpm build && node --test \"tests/**/*.test.js\"",
     "astro": "astro",
     "lint": "biome check .",
     "lint-fix": "biome check . --write",

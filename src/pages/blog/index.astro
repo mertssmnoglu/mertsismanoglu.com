@@ -22,6 +22,8 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 		<style>
 			.search-wrapper {
 				position: relative;
+				display: flex;
+				gap: 0.5rem;
 				margin-bottom: 1rem;
 			}
 			.search-icon {
@@ -35,7 +37,8 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 				pointer-events: none;
 			}
 			.search-input {
-				width: 100%;
+				flex: 1;
+				min-width: 0;
 				box-sizing: border-box;
 				padding: 0.5rem 0.75rem 0.5rem 2.25rem;
 				border: 1px solid rgb(var(--gray-light));
@@ -56,6 +59,25 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 			.search-input:focus-visible {
 				outline: 2px solid var(--accent);
 				outline-offset: 1px;
+			}
+			.search-button {
+				flex-shrink: 0;
+				padding: 0.5rem 1rem;
+				border: 1px solid var(--accent);
+				border-radius: 8px;
+				background-color: var(--accent);
+				font-family: inherit;
+				font-size: 1rem;
+				color: var(--bg-end);
+				cursor: pointer;
+				transition: opacity 0.15s ease;
+			}
+			.search-button:hover {
+				opacity: 0.85;
+			}
+			.search-button:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
 			}
 			.filters {
 				display: flex;
@@ -166,7 +188,7 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 			<section>
 				<PageTitle title="Blog" />
 				<p>Subscribe via <a href="/rss.xml">RSS</a>.</p>
-				<div class="search-wrapper">
+				<form class="search-wrapper" id="search-form" role="search" action="/blog/" method="get">
 					<svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 						<circle cx="11" cy="11" r="8"/>
 						<line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -177,8 +199,10 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 						placeholder="Search posts…"
 						aria-label="Search blog posts"
 						id="search-input"
+						name="q"
 					/>
-				</div>
+					<button class="search-button" type="submit">Search</button>
+				</form>
 				{allCategories.length > 0 && (
 					<div class="filters" role="group" aria-label="Filter by category">
 						<button class="filter-btn active" data-category="all">All</button>
@@ -223,21 +247,21 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 		</main>
 		<Footer />
 		<script>
+			import { matchesQuery, normalizeQuery, type Pagefind, searchFullText } from '../../utils/search'
+
 			const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn')
 			const items = document.querySelectorAll<HTMLLIElement>('ul li[data-categories]')
 			const searchInput = document.getElementById('search-input') as HTMLInputElement
+			const searchForm = document.getElementById('search-form') as HTMLFormElement
 			const noResults = document.getElementById('no-results') as HTMLParagraphElement
 			let active = new Set<string>()
 			let query = ''
-
-			type PagefindResult = { data: () => Promise<{ url: string; excerpt: string }> }
-			type Pagefind = { search: (term: string) => Promise<{ results: PagefindResult[] }> }
 
 			// Full-text matches for the current query: post URL -> highlighted excerpt
 			let fullText = new Map<string, string>()
 			let pagefind: Promise<Pagefind | null> | undefined
 
-			// The index only exists after `pnpm build`. Without it (e.g. in dev),
+			// The index is created by `pnpm build`, and dev uses the last one. Without it,
 			// search falls back to titles and descriptions.
 			function loadPagefind() {
 				const path = '/pagefind/pagefind.js'
@@ -252,11 +276,10 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 				if (!term) return
 				const api = await loadPagefind()
 				if (!api || term !== query) return
-				const { results } = await api.search(term)
-				const pages = await Promise.all(results.map((result) => result.data()))
+				const matches = await searchFullText(api, term)
 				// Ignore results of an outdated query
 				if (term !== query) return
-				fullText = new Map(pages.map((page) => [page.url, page.excerpt]))
+				fullText = matches
 				applyFilter()
 			}
 
@@ -274,11 +297,15 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 				items.forEach((item) => {
 					const cats: string[] = JSON.parse(item.dataset.categories!)
 					const matchesCategory = isAll || cats.some((c) => active.has(c))
-					const matchesSearch =
-						!query ||
-						item.dataset.title!.includes(query) ||
-						item.dataset.description!.includes(query) ||
-						fullText.has(item.dataset.url!)
+					const matchesSearch = matchesQuery(
+						{
+							url: item.dataset.url!,
+							title: item.dataset.title!,
+							description: item.dataset.description!,
+						},
+						query,
+						fullText,
+					)
 					// Pagefind escapes the excerpt and only adds <mark> tags
 					item.querySelector('.excerpt')!.innerHTML = fullText.get(item.dataset.url!) ?? ''
 					const show = matchesCategory && matchesSearch
@@ -298,7 +325,7 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 			const initialCats = params.get('categories')
 			if (initialCats) initialCats.split(',').forEach((c) => active.add(decodeURIComponent(c.trim())))
 			const initialQ = params.get('q')
-			if (initialQ) { query = initialQ.toLowerCase(); searchInput.value = initialQ }
+			if (initialQ) { query = normalizeQuery(initialQ); searchInput.value = initialQ }
 			search()
 
 			buttons.forEach((btn) => {
@@ -311,9 +338,17 @@ const allCategories = [...new Set(posts.flatMap((p) => p.data.categories ?? []))
 				})
 			})
 
-			searchInput.addEventListener('input', () => {
-				query = searchInput.value.trim().toLowerCase()
+			function searchFromInput() {
+				query = normalizeQuery(searchInput.value)
 				search()
+			}
+
+			searchInput.addEventListener('input', searchFromInput)
+			// Results update while typing. The button is for those who expect one,
+			// and submits to /blog/?q= when JavaScript is unavailable.
+			searchForm.addEventListener('submit', (event) => {
+				event.preventDefault()
+				searchFromInput()
 			})
 			searchInput.addEventListener('focus', loadPagefind, { once: true })
 		</script>

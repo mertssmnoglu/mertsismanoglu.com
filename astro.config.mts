@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 // @ts-check
 import { defineConfig } from 'astro/config'
 import { SITE_URL } from './src/consts.ts'
+import { devSearchIndex } from './src/utils/devSearchIndex.ts'
 import { getPostDates } from './src/utils/postDates.ts'
 
 const postDates = getPostDates()
@@ -16,6 +17,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true },
   integrations: [
     mdx(),
+    devSearchIndex(),
     sitemap({
       serialize: (item) => {
         const lastmod = postDates.get(new URL(item.url).pathname)
